@@ -571,6 +571,22 @@
       <button class="btn" onclick="uploadToDrive()">Upload to Drive</button>
       <button class="btn" onclick="exportCSV()">Export CSV</button>
       <button class="btn" onclick="clearLog()">Clear log</button>
+      <button class="btn" onclick="toggleDriveSettings()" style="margin-left:auto" title="Drive settings">⚙</button>
+    </div>
+    <div id="drive-settings" style="display:none;margin-top:12px;padding:12px;background:var(--light);border-radius:8px">
+      <label>Drive webhook URL</label>
+      <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div style="margin-top:8px">
+        <label>Shared secret</label>
+        <input type="text" id="cfg-secret" placeholder="must match SHARED_SECRET in Apps Script" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <p class="hint" style="margin-top:6px">Stored only on this device (localStorage). Not pushed to GitHub.</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" style="background:var(--navy);color:white;border-color:var(--navy)" onclick="saveDriveSettings()">Save</button>
+        <button class="btn" onclick="testDriveSettings()">Test connection</button>
+        <button class="btn" onclick="toggleDriveSettings()">Close</button>
+      </div>
+      <div id="cfg-status" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="total-row">
       <span>Entries saved</span>
@@ -787,10 +803,50 @@ update();
 /* ---------- Snapshot logging ---------- */
 var LOG_KEY='raijin_fuel_log_v1';
 
-/* PASTE the Apps Script web-app URL here after deploying (step 3 of setup) */
-var DRIVE_WEBHOOK_URL='';
-/* Must match SHARED_SECRET in the Apps Script */
-var DRIVE_SECRET='raijin-2026';
+/* Drive webhook config is held in localStorage on the device — never in this file.
+   Open the ⚙ Settings on the Snapshot log card to set them. */
+var DRIVE_URL_KEY='raijin_drive_url';
+var DRIVE_SECRET_KEY='raijin_drive_secret';
+
+function getDriveURL(){ return localStorage.getItem(DRIVE_URL_KEY)||''; }
+function getDriveSecret(){ return localStorage.getItem(DRIVE_SECRET_KEY)||''; }
+
+function toggleDriveSettings(){
+  var p=document.getElementById('drive-settings');
+  var open=p.style.display==='none';
+  p.style.display=open?'block':'none';
+  if(open){
+    document.getElementById('cfg-url').value=getDriveURL();
+    document.getElementById('cfg-secret').value=getDriveSecret();
+    document.getElementById('cfg-status').textContent='';
+  }
+}
+
+function saveDriveSettings(){
+  var url=document.getElementById('cfg-url').value.trim();
+  var secret=document.getElementById('cfg-secret').value.trim();
+  localStorage.setItem(DRIVE_URL_KEY,url);
+  localStorage.setItem(DRIVE_SECRET_KEY,secret);
+  var s=document.getElementById('cfg-status');
+  s.textContent='Saved on this device.';
+  s.style.color='var(--success)';
+}
+
+function testDriveSettings(){
+  var url=document.getElementById('cfg-url').value.trim();
+  var s=document.getElementById('cfg-status');
+  if(!url){ s.textContent='Enter a URL first.'; s.style.color='var(--danger)'; return; }
+  s.textContent='Testing…'; s.style.color='';
+  fetch(url,{method:'GET',redirect:'follow'})
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var ok=false;
+      try{ var j=JSON.parse(t); ok=j.ok; }catch(e){}
+      if(ok){ s.textContent='Connection OK. Webhook is alive.'; s.style.color='var(--success)'; }
+      else{ s.textContent='Unexpected response: '+t.slice(0,200); s.style.color='var(--danger)'; }
+    })
+    .catch(function(err){ s.textContent='Cannot reach webhook: '+err.message; s.style.color='var(--danger)'; });
+}
 
 function getLog(){
   try { return JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); }
@@ -918,18 +974,20 @@ function uploadToDrive(){
   var log=getLog();
   var status=document.getElementById('upload-status');
   if(log.length===0){ alert('Log is empty.'); return; }
-  if(!DRIVE_WEBHOOK_URL){
-    alert('Drive webhook URL not set. Edit DRIVE_WEBHOOK_URL in the HTML file.');
+  var url=getDriveURL();
+  var secret=getDriveSecret();
+  if(!url){
+    alert('Drive webhook URL not set. Tap the ⚙ button to add it.');
     return;
   }
   status.textContent='Uploading…';
   status.style.color='';
   var payload=JSON.stringify({
-    secret:DRIVE_SECRET,
+    secret:secret,
     filename:logFilename(),
     csv:buildCSV()
   });
-  fetch(DRIVE_WEBHOOK_URL,{
+  fetch(url,{
     method:'POST',
     /* text/plain avoids the CORS preflight that Apps Script can't answer */
     headers:{'Content-Type':'text/plain;charset=utf-8'},
