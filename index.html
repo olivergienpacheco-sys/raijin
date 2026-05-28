@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Raijin Fuel Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1a2e4a;
+    --teal: #0d7377;
+    --mid: #dde2e8;
+    --light: #f4f6f8;
+    --text: #1a2e4a;
+    --muted: #5a6a7a;
+    --success: #276749;
+    --danger: #9b2335;
+    --info-bg: #e6f1fb;
+    --info-text: #0c447c;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--light);
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 16px 20px 12px;
+  }
+
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    font-size: 12px;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+
+  .content {
+    padding: 16px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 0.5px solid var(--mid);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  @media (max-width: 480px) {
+    .grid4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  label {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0.5px solid var(--mid);
+    border-radius: 8px;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--white);
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--mid);
+    outline: none;
+    margin: 6px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy2);
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .slider-row input[type="range"] { flex: 1; }
+
+  .slider-val {
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 52px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .metric-card {
+    background: var(--light);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .metric-card.highlight {
+    background: var(--info-bg);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .metric-card.highlight .metric-label {
+    color: var(--info-text);
+  }
+
+  .metric-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .metric-card.highlight .metric-value {
+    color: var(--info-text);
+  }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--mid);
+    margin: 12px 0;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--mid);
+    margin-top: 10px;
+  }
+
+  .total-row span:first-child { font-size: 13px; color: var(--muted); }
+  .total-row span:last-child { font-size: 16px; font-weight: 600; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--light);
+    border-bottom: 0.5px solid var(--mid);
+  }
+
+  td {
+    padding: 10px 10px;
+    border-bottom: 0.5px solid var(--mid);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td input[type="text"],
+  td input[type="number"] {
+    padding: 6px 8px;
+    font-size: 13px;
+    border: 0.5px solid var(--mid);
+    border-radius: 6px;
+    width: 100%;
+  }
+
+  .feasible-yes { color: var(--success); font-weight: 600; }
+  .feasible-no  { color: var(--danger);  font-weight: 600; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 0.5px solid var(--mid);
+    border-radius: 8px;
+    background: var(--white);
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    margin-top: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active { background: var(--light); }
+
+  .btn-remove {
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    border-radius: 6px;
+    background: var(--light);
+    border: 0.5px solid var(--mid);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding: 12px 16px 32px;
+  }
+
+  .mode-banner {
+    background: var(--navy2);
+    color: white;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--white);
+    border-radius: 10px;
+    padding: 4px;
+    border: 0.5px solid var(--mid);
+    margin-bottom: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .tab.active {
+    background: var(--navy);
+    color: white;
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filter-chip {
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 0.5px solid var(--mid);
+    background: var(--white);
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .filter-chip.active {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+  }
+
+  .chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 40px 20px;
+  }
+
+  .mini-charts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .mini-charts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Raijin Fuel Calculator</h1>
+  <p>128-002 &nbsp;|&nbsp; Cummins B4.5 CM2350 &nbsp;|&nbsp; Fischer Panda 45i PMS</p>
+</header>
+
+<div class="content">
+
+  <div class="tabs">
+    <button class="tab active" data-tab="calc" onclick="switchTab('calc')">Calculator</button>
+    <button class="tab" data-tab="trends" onclick="switchTab('trends')">Trends</button>
+  </div>
+
+  <div id="tab-calc" class="tab-pane active">
+
+  <div class="card">
+    <div class="card-title">Operating mode</div>
+    <div class="grid2">
+      <div>
+        <label>Mode preset</label>
+        <select id="mode">
+          <option value="custom">Custom</option>
+          <option value="electric">Full electric (batteries only)</option>
+          <option value="hybrid" selected>Hybrid (Gen 1 + batteries)</option>
+          <option value="diesel">Diesel-electric (Gen 1 + Gen 2)</option>
+          <option value="range">Range extender (Panda only)</option>
+        </select>
+      </div>
+      <div>
+        <label>SOG</label>
+        <div class="slider-row">
+          <input type="range" id="speed" min="1" max="20" value="8" step="0.5">
+          <span class="slider-val" id="speed-out">8.0 kn</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fuel onboard</div>
+    <div class="grid2">
+      <div>
+        <label>Main tank (litres)</label>
+        <input type="number" id="tank1" value="3000" min="0" max="20000">
+      </div>
+      <div>
+        <label>Reserve / day tank (litres)</label>
+        <input type="number" id="tank2" value="500" min="0" max="5000">
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Unusable fuel %</label>
+      <div class="slider-row">
+        <input type="range" id="unusable" min="0" max="40" value="15" step="1">
+        <span class="slider-val" id="unusable-out">15%</span>
+      </div>
+      <p class="hint">Bottom-of-tank fuel that won't be drawn (heel, pickup height, safety margin)</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fuel consumption</div>
+    <div class="grid2">
+      <div>
+        <label>Cummins Gen 1 (L/hr)</label>
+        <input type="number" id="gen1" value="9" min="0" max="50" step="0.5">
+      </div>
+      <div>
+        <label>Cummins Gen 2 (L/hr)</label>
+        <input type="number" id="gen2" value="0" min="0" max="50" step="0.5">
+      </div>
+      <div>
+        <label>Panda Gen 3 (L/hr)</label>
+        <input type="number" id="gen3" value="0" min="0" max="20" step="0.5">
+      </div>
+    </div>
+    <div class="total-row">
+      <span>Total consumption</span>
+      <span id="total-consumption">9.0 L/hr</span>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="metric-card">
+      <div class="metric-label">Total fuel</div>
+      <div class="metric-value" id="r-fuel">3,500 L</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Usable fuel</div>
+      <div class="metric-value" id="r-usable">2,678 L</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Endurance</div>
+      <div class="metric-value" id="r-hours">298 hrs</div>
+    </div>
+    <div class="metric-card highlight">
+      <div class="metric-label">Range</div>
+      <div class="metric-value" id="r-range">2,381 nm</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Conditions &amp; engine data <span style="font-weight:400;text-transform:none;color:var(--muted)">(for log)</span></div>
+    <div class="grid2">
+      <div>
+        <label>True wind speed (kn)</label>
+        <input type="number" id="wind_speed" value="" min="0" max="60" step="1" placeholder="e.g. 14">
+      </div>
+      <div>
+        <label>True wind angle (°, 0 = head)</label>
+        <input type="number" id="wind_angle" value="" min="0" max="180" step="5" placeholder="e.g. 90">
+      </div>
+      <div>
+        <label>Sea state (Douglas 0–9)</label>
+        <input type="number" id="sea_state" value="" min="0" max="9" step="1" placeholder="e.g. 3">
+      </div>
+      <div>
+        <label>Sails up</label>
+        <input type="text" id="sails" value="" placeholder="e.g. main + jib">
+      </div>
+    </div>
+    <hr class="divider">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div>
+        <label>Gen 1 RPM</label>
+        <input type="number" id="gen1_rpm" value="" min="0" max="3000" step="10" placeholder="1800">
+      </div>
+      <div>
+        <label>Gen 1 load (%)</label>
+        <input type="number" id="gen1_load" value="" min="0" max="100" step="1">
+      </div>
+      <div>
+        <label>Gen 1 power (kW)</label>
+        <input type="number" id="gen1_kw" value="" min="0" max="200" step="1" placeholder="max 124">
+      </div>
+      <div>
+        <label>Gen 2 RPM</label>
+        <input type="number" id="gen2_rpm" value="" min="0" max="3000" step="10" placeholder="1800">
+      </div>
+      <div>
+        <label>Gen 2 load (%)</label>
+        <input type="number" id="gen2_load" value="" min="0" max="100" step="1">
+      </div>
+      <div>
+        <label>Gen 2 power (kW)</label>
+        <input type="number" id="gen2_kw" value="" min="0" max="200" step="1" placeholder="max 124">
+      </div>
+      <div>
+        <label>Gen 3 RPM</label>
+        <input type="number" id="gen3_rpm" value="" min="0" max="3000" step="10">
+      </div>
+      <div>
+        <label>Gen 3 load (%)</label>
+        <input type="number" id="gen3_load" value="" min="0" max="100" step="1">
+      </div>
+      <div>
+        <label>Gen 3 power (kW)</label>
+        <input type="number" id="gen3_kw" value="" min="0" max="60" step="1" placeholder="max 45">
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Notes</label>
+      <input type="text" id="notes" value="" placeholder="e.g. motoring out of harbour, calm">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Snapshot log</div>
+    <p class="hint" style="margin-bottom:10px">Saves current inputs + conditions to the iPad. Export to CSV regularly — data is lost if Safari data is cleared.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn" style="background:var(--teal);color:white;border-color:var(--teal);font-weight:600" onclick="logSnapshot()">+ Log snapshot</button>
+      <button class="btn" onclick="uploadToDrive()">Upload to Drive</button>
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+      <button class="btn" onclick="clearLog()">Clear log</button>
+    </div>
+    <div class="total-row">
+      <span>Entries saved</span>
+      <span id="log-count">0</span>
+    </div>
+    <div id="log-last" class="hint" style="margin-top:6px"></div>
+    <div id="upload-status" class="hint" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Destination checker</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Destination</th>
+            <th style="text-align:center">Distance (nm)</th>
+            <th style="text-align:center">Time (hrs)</th>
+            <th style="text-align:center">Feasible</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="waypoints"></tbody>
+      </table>
+    </div>
+    <button class="btn" onclick="addWaypoint()">+ Add destination</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick reference — consumption by mode</div>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th style="text-align:right">Approx L/hr</th><th style="text-align:right">Note</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Full electric</td><td style="text-align:right">0</td><td style="text-align:right; color:var(--muted)">Battery only</td></tr>
+        <tr><td>Hybrid — Gen 1 at 50%</td><td style="text-align:right">9</td><td style="text-align:right; color:var(--muted)">~62 kW load</td></tr>
+        <tr><td>Hybrid — Gen 1 at 75%</td><td style="text-align:right">15</td><td style="text-align:right; color:var(--muted)">~93 kW load</td></tr>
+        <tr><td>Diesel-electric Gen 1+2 at 50%</td><td style="text-align:right">18</td><td style="text-align:right; color:var(--muted)">Both gens running</td></tr>
+        <tr><td>Panda only (range extender)</td><td style="text-align:right">4</td><td style="text-align:right; color:var(--muted)">Light load</td></tr>
+        <tr><td>Gen 1 at 100% load</td><td style="text-align:right">21</td><td style="text-align:right; color:var(--muted)">124 kW full load</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  </div> <!-- end tab-calc -->
+
+  <div id="tab-trends" class="tab-pane">
+
+    <div class="card">
+      <div class="card-title">Summary <span id="summary-range-label" style="font-weight:400;text-transform:none;color:var(--muted)">— last 30 days</span></div>
+      <div class="filter-row">
+        <button class="filter-chip" data-range="7" onclick="setRange(7)">7 days</button>
+        <button class="filter-chip active" data-range="30" onclick="setRange(30)">30 days</button>
+        <button class="filter-chip" data-range="90" onclick="setRange(90)">90 days</button>
+        <button class="filter-chip" data-range="0" onclick="setRange(0)">All</button>
+      </div>
+      <div class="summary-grid">
+        <div class="metric-card">
+          <div class="metric-label">Entries</div>
+          <div class="metric-value" id="sum-entries">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Fuel burned</div>
+          <div class="metric-value" id="sum-fuel">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Distance</div>
+          <div class="metric-value" id="sum-nm">—</div>
+        </div>
+        <div class="metric-card highlight">
+          <div class="metric-label">Avg L/nm</div>
+          <div class="metric-value" id="sum-lpnm">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Top mode</div>
+          <div class="metric-value" id="sum-mode" style="font-size:14px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">L/nm vs SOG <span style="font-weight:400;text-transform:none;color:var(--muted)">— efficiency by speed</span></div>
+      <div class="chart-wrap"><svg id="chart-lpnm" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="legend" id="legend-modes"></div>
+      <p class="hint" style="margin-top:8px">Lower is better. Look for the speed where the dots dip — that's your sweet spot in that mode.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">L/hr vs kW per generator <span style="font-weight:400;text-transform:none;color:var(--muted)">— specific fuel consumption</span></div>
+      <div class="mini-charts">
+        <div>
+          <div class="hint" style="text-align:center;margin-bottom:4px;color:var(--text);font-weight:600">Gen 1 (Cummins)</div>
+          <div class="chart-wrap"><svg id="chart-gen1" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg></div>
+        </div>
+        <div>
+          <div class="hint" style="text-align:center;margin-bottom:4px;color:var(--text);font-weight:600">Gen 2 (Cummins)</div>
+          <div class="chart-wrap"><svg id="chart-gen2" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg></div>
+        </div>
+        <div>
+          <div class="hint" style="text-align:center;margin-bottom:4px;color:var(--text);font-weight:600">Gen 3 (Panda)</div>
+          <div class="chart-wrap"><svg id="chart-gen3" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg></div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:8px">Each dot = one snapshot. Steepest part of the curve = most efficient load point.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Daily fuel burn <span style="font-weight:400;text-transform:none;color:var(--muted)">— estimated from snapshots</span></div>
+      <div class="chart-wrap"><svg id="chart-daily" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <p class="hint" style="margin-top:8px">Estimated by integrating average L/hr between consecutive snapshots. Accurate only if you log regularly.</p>
+    </div>
+
+  </div> <!-- end tab-trends -->
+
+</div>
+
+<p class="footer-note">Swan 128-002 &nbsp;·&nbsp; Consumption figures are estimates — adjust based on actual Danfoss HMI readings during sea trials &nbsp;·&nbsp; Always maintain a minimum 15% safety reserve</p>
+
+<script>
+var waypoints=[
+  {name:"Helsinki → Tallinn",nm:47},
+  {name:"Helsinki → Stockholm",nm:250},
+  {name:"Helsinki → Copenhagen",nm:700},
+  {name:"Turku → Mariehamn",nm:65},
+  {name:"Helsinki → Tallinn → Riga",nm:195},
+  {name:"Helsinki → Gotland",nm:320},
+];
+
+function calcRange(){
+  var t1=parseFloat(document.getElementById('tank1').value)||0;
+  var t2=parseFloat(document.getElementById('tank2').value)||0;
+  var unusable=parseFloat(document.getElementById('unusable').value)/100;
+  var g1=parseFloat(document.getElementById('gen1').value)||0;
+  var g2=parseFloat(document.getElementById('gen2').value)||0;
+  var g3=parseFloat(document.getElementById('gen3').value)||0;
+  var speed=parseFloat(document.getElementById('speed').value)||8;
+  var total=t1+t2;
+  var usableFuel=total*(1-unusable);
+  var consumption=g1+g2+g3;
+  var hours=consumption>0?usableFuel/consumption:0;
+  var range=Math.round(hours*speed);
+
+  document.getElementById('r-fuel').textContent=Math.round(total).toLocaleString()+' L';
+  document.getElementById('r-usable').textContent=Math.round(usableFuel).toLocaleString()+' L';
+  document.getElementById('r-hours').textContent=consumption>0?hours.toFixed(1)+' hrs':'—';
+  document.getElementById('r-range').textContent=consumption>0?range.toLocaleString()+' nm':'—';
+  document.getElementById('total-consumption').textContent=(g1+g2+g3).toFixed(1)+' L/hr';
+  return range;
+}
+
+function renderWaypoints(){
+  var range=calcRange();
+  var speed=parseFloat(document.getElementById('speed').value)||8;
+  var html='';
+  for(var i=0;i<waypoints.length;i++){
+    var w=waypoints[i];
+    var feasible=w.nm<=range;
+    var hrs=(w.nm/speed).toFixed(1);
+    var idx=i;
+    html+='<tr>';
+    html+='<td><input type="text" value="'+w.name+'" onchange="waypoints['+idx+'].name=this.value" style="min-width:140px"></td>';
+    html+='<td style="text-align:center"><input type="number" value="'+w.nm+'" min="1" max="20000" onchange="waypoints['+idx+'].nm=parseFloat(this.value)||0;renderWaypoints()" style="width:72px;text-align:center"></td>';
+    html+='<td style="text-align:center">'+hrs+'</td>';
+    html+='<td style="text-align:center"><span class="'+(feasible?'feasible-yes':'feasible-no')+'">'+(feasible?'Yes':'No')+'</span></td>';
+    html+='<td style="text-align:right"><button class="btn-remove" onclick="removeWaypoint('+idx+')">remove</button></td>';
+    html+='</tr>';
+  }
+  document.getElementById('waypoints').innerHTML=html;
+}
+
+function addWaypoint(){
+  waypoints.push({name:'New destination',nm:100});
+  renderWaypoints();
+}
+
+function removeWaypoint(i){
+  waypoints.splice(i,1);
+  renderWaypoints();
+}
+
+var modePresets={
+  electric:{gen1:0,gen2:0,gen3:0},
+  hybrid:{gen1:9,gen2:0,gen3:0},
+  diesel:{gen1:14,gen2:9,gen3:0},
+  range:{gen1:0,gen2:0,gen3:4},
+  custom:null
+};
+
+document.getElementById('mode').addEventListener('change',function(){
+  var p=modePresets[this.value];
+  if(p){
+    document.getElementById('gen1').value=p.gen1;
+    document.getElementById('gen2').value=p.gen2;
+    document.getElementById('gen3').value=p.gen3;
+  }
+  update();
+});
+
+function update(){
+  document.getElementById('speed-out').textContent=parseFloat(document.getElementById('speed').value).toFixed(1)+' kn';
+  document.getElementById('unusable-out').textContent=document.getElementById('unusable').value+'%';
+  renderWaypoints();
+}
+
+var ids=['speed','unusable','tank1','tank2','gen1','gen2','gen3'];
+for(var i=0;i<ids.length;i++){
+  document.getElementById(ids[i]).addEventListener('input',update);
+  document.getElementById(ids[i]).addEventListener('change',update);
+}
+
+update();
+
+/* ---------- Snapshot logging ---------- */
+var LOG_KEY='raijin_fuel_log_v1';
+
+/* PASTE the Apps Script web-app URL here after deploying (step 3 of setup) */
+var DRIVE_WEBHOOK_URL='';
+/* Must match SHARED_SECRET in the Apps Script */
+var DRIVE_SECRET='raijin-2026';
+
+function getLog(){
+  try { return JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); }
+  catch(e){ return []; }
+}
+
+function setLog(arr){
+  try { localStorage.setItem(LOG_KEY,JSON.stringify(arr)); }
+  catch(e){ alert('Could not save log: '+e.message); }
+}
+
+function val(id){ var el=document.getElementById(id); return el?el.value:''; }
+function num(id){ var v=parseFloat(val(id)); return isNaN(v)?'':v; }
+
+function logSnapshot(){
+  var t1=parseFloat(val('tank1'))||0;
+  var t2=parseFloat(val('tank2'))||0;
+  var unusable=parseFloat(val('unusable'))/100;
+  var g1=parseFloat(val('gen1'))||0;
+  var g2=parseFloat(val('gen2'))||0;
+  var g3=parseFloat(val('gen3'))||0;
+  var speed=parseFloat(val('speed'))||0;
+  var total=t1+t2;
+  var usableFuel=total*(1-unusable);
+  var consumption=g1+g2+g3;
+  var hours=consumption>0?usableFuel/consumption:0;
+  var rangeNm=Math.round(hours*speed);
+  var lphnm=(speed>0&&consumption>0)?(consumption/speed):'';
+
+  var entry={
+    timestamp:new Date().toISOString(),
+    mode:val('mode'),
+    sog_kn:speed,
+    tank1_l:t1,
+    tank2_l:t2,
+    total_fuel_l:total,
+    unusable_pct:parseFloat(val('unusable')),
+    usable_fuel_l:Number(usableFuel.toFixed(1)),
+    gen1_lhr:g1,
+    gen2_lhr:g2,
+    gen3_lhr:g3,
+    total_lhr:consumption,
+    l_per_nm:lphnm===''?'':Number(lphnm.toFixed(3)),
+    endurance_hrs:consumption>0?Number(hours.toFixed(2)):'',
+    range_nm:consumption>0?rangeNm:'',
+    wind_speed_kn:num('wind_speed'),
+    wind_angle_deg:num('wind_angle'),
+    sea_state:num('sea_state'),
+    sails:val('sails'),
+    gen1_rpm:num('gen1_rpm'),
+    gen1_load_pct:num('gen1_load'),
+    gen1_kw:num('gen1_kw'),
+    gen2_rpm:num('gen2_rpm'),
+    gen2_load_pct:num('gen2_load'),
+    gen2_kw:num('gen2_kw'),
+    gen3_rpm:num('gen3_rpm'),
+    gen3_load_pct:num('gen3_load'),
+    gen3_kw:num('gen3_kw'),
+    notes:val('notes')
+  };
+
+  var log=getLog();
+  log.push(entry);
+  setLog(log);
+  updateLogStatus();
+}
+
+function updateLogStatus(){
+  var log=getLog();
+  document.getElementById('log-count').textContent=log.length;
+  var last=document.getElementById('log-last');
+  if(log.length===0){ last.textContent=''; return; }
+  var e=log[log.length-1];
+  var d=new Date(e.timestamp);
+  var hh=String(d.getHours()).padStart(2,'0');
+  var mm=String(d.getMinutes()).padStart(2,'0');
+  var dd=String(d.getDate()).padStart(2,'0');
+  var mo=String(d.getMonth()+1).padStart(2,'0');
+  last.textContent='Last entry: '+dd+'/'+mo+' '+hh+':'+mm+' · '+e.mode+' · '+e.sog_kn+' kn · '+e.total_lhr.toFixed(1)+' L/hr';
+}
+
+function buildCSV(){
+  var log=getLog();
+  var cols=['timestamp','mode','sog_kn','tank1_l','tank2_l','total_fuel_l','unusable_pct','usable_fuel_l',
+    'gen1_lhr','gen2_lhr','gen3_lhr','total_lhr','l_per_nm','endurance_hrs','range_nm',
+    'wind_speed_kn','wind_angle_deg','sea_state','sails',
+    'gen1_rpm','gen1_load_pct','gen1_kw','gen2_rpm','gen2_load_pct','gen2_kw','gen3_rpm','gen3_load_pct','gen3_kw','notes'];
+  var lines=[cols.join(',')];
+  for(var i=0;i<log.length;i++){
+    var row=[];
+    for(var j=0;j<cols.length;j++){
+      var v=log[i][cols[j]];
+      if(v===undefined||v===null) v='';
+      v=String(v);
+      if(v.indexOf(',')>=0||v.indexOf('"')>=0||v.indexOf('\n')>=0){
+        v='"'+v.replace(/"/g,'""')+'"';
+      }
+      row.push(v);
+    }
+    lines.push(row.join(','));
+  }
+  return lines.join('\n');
+}
+
+function logFilename(){
+  var stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,16);
+  return 'raijin_fuel_log_'+stamp+'.csv';
+}
+
+function exportCSV(){
+  var log=getLog();
+  if(log.length===0){ alert('Log is empty.'); return; }
+  var csv=buildCSV();
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download=logFilename();
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
+}
+
+function uploadToDrive(){
+  var log=getLog();
+  var status=document.getElementById('upload-status');
+  if(log.length===0){ alert('Log is empty.'); return; }
+  if(!DRIVE_WEBHOOK_URL){
+    alert('Drive webhook URL not set. Edit DRIVE_WEBHOOK_URL in the HTML file.');
+    return;
+  }
+  status.textContent='Uploading…';
+  status.style.color='';
+  var payload=JSON.stringify({
+    secret:DRIVE_SECRET,
+    filename:logFilename(),
+    csv:buildCSV()
+  });
+  fetch(DRIVE_WEBHOOK_URL,{
+    method:'POST',
+    /* text/plain avoids the CORS preflight that Apps Script can't answer */
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:payload,
+    redirect:'follow'
+  })
+  .then(function(r){ return r.text(); })
+  .then(function(t){
+    var ok=false, name='';
+    try { var j=JSON.parse(t); ok=j.ok; name=j.name||''; } catch(e){}
+    if(ok){
+      status.textContent='Uploaded to Drive: '+name;
+      status.style.color='var(--success)';
+    } else {
+      status.textContent='Upload failed: '+t.slice(0,200);
+      status.style.color='var(--danger)';
+    }
+  })
+  .catch(function(err){
+    status.textContent='Upload error: '+err.message+' (check WiFi)';
+    status.style.color='var(--danger)';
+  });
+}
+
+function clearLog(){
+  var log=getLog();
+  if(log.length===0){ alert('Log is already empty.'); return; }
+  if(!confirm('Delete all '+log.length+' log entries? Export first if you want to keep them.')) return;
+  setLog([]);
+  updateLogStatus();
+}
+
+updateLogStatus();
+
+/* ---------- Tabs ---------- */
+function switchTab(name){
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle('active',tabs[i].getAttribute('data-tab')===name);
+  }
+  document.getElementById('tab-calc').classList.toggle('active',name==='calc');
+  document.getElementById('tab-trends').classList.toggle('active',name==='trends');
+  if(name==='trends') renderTrends();
+}
+
+/* ---------- Trends ---------- */
+var rangeDays=30;
+var MODE_COLORS={
+  electric:'#0d7377',
+  hybrid:'#1a2e4a',
+  diesel:'#9b2335',
+  range:'#b8860b',
+  custom:'#5a6a7a'
+};
+var MODE_LABELS={
+  electric:'Electric',
+  hybrid:'Hybrid',
+  diesel:'Diesel-electric',
+  range:'Range ext.',
+  custom:'Custom'
+};
+
+function setRange(d){
+  rangeDays=d;
+  var chips=document.querySelectorAll('.filter-chip');
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.toggle('active',parseInt(chips[i].getAttribute('data-range'))===d);
+  }
+  document.getElementById('summary-range-label').textContent =
+    d===0 ? '— all time' : '— last '+d+' days';
+  renderTrends();
+}
+
+function filteredLog(){
+  var log=getLog();
+  if(rangeDays===0) return log.slice();
+  var cutoff=Date.now()-rangeDays*86400000;
+  return log.filter(function(e){ return new Date(e.timestamp).getTime()>=cutoff; });
+}
+
+function renderTrends(){
+  var data=filteredLog();
+  renderSummary(data);
+  renderLpnmVsSog(data);
+  renderGenScatter('chart-gen1','gen1_kw','gen1_lhr',data);
+  renderGenScatter('chart-gen2','gen2_kw','gen2_lhr',data);
+  renderGenScatter('chart-gen3','gen3_kw','gen3_lhr',data);
+  renderDaily(data);
+  renderLegend(data);
+}
+
+function renderSummary(data){
+  var entries=data.length;
+  document.getElementById('sum-entries').textContent=entries;
+  if(entries===0){
+    document.getElementById('sum-fuel').textContent='—';
+    document.getElementById('sum-nm').textContent='—';
+    document.getElementById('sum-lpnm').textContent='—';
+    document.getElementById('sum-mode').textContent='—';
+    return;
+  }
+  var sorted=data.slice().sort(function(a,b){ return new Date(a.timestamp)-new Date(b.timestamp); });
+  var totalFuel=0, totalNm=0;
+  for(var i=1;i<sorted.length;i++){
+    var dt=(new Date(sorted[i].timestamp)-new Date(sorted[i-1].timestamp))/3600000;
+    if(dt<=0||dt>12) continue;
+    var avgLhr=(num0(sorted[i].total_lhr)+num0(sorted[i-1].total_lhr))/2;
+    var avgSog=(num0(sorted[i].sog_kn)+num0(sorted[i-1].sog_kn))/2;
+    totalFuel+=avgLhr*dt;
+    totalNm+=avgSog*dt;
+  }
+  document.getElementById('sum-fuel').textContent=Math.round(totalFuel).toLocaleString()+' L';
+  document.getElementById('sum-nm').textContent=Math.round(totalNm).toLocaleString()+' nm';
+  document.getElementById('sum-lpnm').textContent = totalNm>0 ? (totalFuel/totalNm).toFixed(2)+' L/nm' : '—';
+  var counts={};
+  for(var j=0;j<data.length;j++){ counts[data[j].mode]=(counts[data[j].mode]||0)+1; }
+  var top='—', topN=0;
+  for(var k in counts){ if(counts[k]>topN){ top=k; topN=counts[k]; } }
+  document.getElementById('sum-mode').textContent=MODE_LABELS[top]||top;
+}
+
+function num0(v){ var n=parseFloat(v); return isNaN(n)?0:n; }
+
+function renderLpnmVsSog(data){
+  var svg=document.getElementById('chart-lpnm');
+  var pts=[];
+  for(var i=0;i<data.length;i++){
+    var sog=parseFloat(data[i].sog_kn);
+    var lhr=parseFloat(data[i].total_lhr);
+    if(!sog||!lhr||sog<=0||lhr<=0) continue;
+    pts.push({x:sog, y:lhr/sog, color:MODE_COLORS[data[i].mode]||'#5a6a7a'});
+  }
+  if(pts.length===0){ svg.innerHTML=emptyMsg(600,320,'No data with both speed and consumption yet'); return; }
+  drawScatter(svg,600,320,pts,{xLabel:'SOG (kn)', yLabel:'L/nm', xMin:0});
+}
+
+function renderGenScatter(svgId, xKey, yKey, data){
+  var svg=document.getElementById(svgId);
+  var pts=[];
+  for(var i=0;i<data.length;i++){
+    var x=parseFloat(data[i][xKey]);
+    var y=parseFloat(data[i][yKey]);
+    if(!x||!y||x<=0||y<=0) continue;
+    pts.push({x:x, y:y, color:'#0d7377'});
+  }
+  if(pts.length===0){ svg.innerHTML=emptyMsg(200,200,'No data'); return; }
+  drawScatter(svg,200,200,pts,{xLabel:'kW', yLabel:'L/hr', xMin:0, yMin:0, mini:true});
+}
+
+function renderDaily(data){
+  var svg=document.getElementById('chart-daily');
+  if(data.length<2){ svg.innerHTML=emptyMsg(600,240,'Need at least 2 entries to estimate daily burn'); return; }
+  var sorted=data.slice().sort(function(a,b){ return new Date(a.timestamp)-new Date(b.timestamp); });
+  var byDay={};
+  for(var i=1;i<sorted.length;i++){
+    var dt=(new Date(sorted[i].timestamp)-new Date(sorted[i-1].timestamp))/3600000;
+    if(dt<=0||dt>12) continue;
+    var avgLhr=(num0(sorted[i].total_lhr)+num0(sorted[i-1].total_lhr))/2;
+    var fuel=avgLhr*dt;
+    var dayKey=sorted[i-1].timestamp.slice(0,10);
+    byDay[dayKey]=(byDay[dayKey]||0)+fuel;
+  }
+  var days=Object.keys(byDay).sort();
+  if(days.length===0){ svg.innerHTML=emptyMsg(600,240,'No fuel burn detected in selected range'); return; }
+  var bars=[];
+  for(var d=0;d<days.length;d++){ bars.push({label:days[d].slice(5), value:byDay[days[d]]}); }
+  drawBars(svg,600,240,bars,{yLabel:'Litres'});
+}
+
+function renderLegend(data){
+  var modes={};
+  for(var i=0;i<data.length;i++){ modes[data[i].mode]=true; }
+  var html='';
+  for(var m in modes){
+    var c=MODE_COLORS[m]||'#5a6a7a';
+    var l=MODE_LABELS[m]||m;
+    html+='<span><span class="legend-dot" style="background:'+c+'"></span>'+l+'</span>';
+  }
+  document.getElementById('legend-modes').innerHTML=html;
+}
+
+/* ---------- SVG primitives ---------- */
+function drawScatter(svg, W, H, pts, opts){
+  opts=opts||{};
+  var mini=opts.mini;
+  var padL=mini?28:42, padR=mini?8:14, padT=mini?8:12, padB=mini?22:36;
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  var xs=pts.map(function(p){return p.x;}), ys=pts.map(function(p){return p.y;});
+  var xMin=opts.xMin!==undefined?opts.xMin:Math.min.apply(null,xs);
+  var xMax=Math.max.apply(null,xs); if(xMax===xMin) xMax=xMin+1;
+  var yMin=opts.yMin!==undefined?opts.yMin:Math.min.apply(null,ys);
+  var yMax=Math.max.apply(null,ys); if(yMax===yMin) yMax=yMin+1;
+  var yPad=(yMax-yMin)*0.1; yMax+=yPad;
+  function sx(x){ return padL+(x-xMin)/(xMax-xMin)*plotW; }
+  function sy(y){ return padT+plotH-(y-yMin)/(yMax-yMin)*plotH; }
+
+  var s='';
+  /* axes */
+  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="#dde2e8" stroke-width="1"/>';
+  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="#dde2e8" stroke-width="1"/>';
+
+  /* ticks */
+  var fontSize=mini?9:11;
+  var xTicks=ticks(xMin,xMax,mini?3:5);
+  for(var i=0;i<xTicks.length;i++){
+    var x=sx(xTicks[i]);
+    s+='<line x1="'+x+'" y1="'+(padT+plotH)+'" x2="'+x+'" y2="'+(padT+plotH+4)+'" stroke="#5a6a7a" stroke-width="1"/>';
+    s+='<text x="'+x+'" y="'+(padT+plotH+fontSize+6)+'" font-size="'+fontSize+'" fill="#5a6a7a" text-anchor="middle">'+fmt(xTicks[i])+'</text>';
+    s+='<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(padT+plotH)+'" stroke="#f4f6f8" stroke-width="1"/>';
+  }
+  var yTicks=ticks(yMin,yMax,mini?3:5);
+  for(var j=0;j<yTicks.length;j++){
+    var y=sy(yTicks[j]);
+    s+='<line x1="'+(padL-4)+'" y1="'+y+'" x2="'+padL+'" y2="'+y+'" stroke="#5a6a7a" stroke-width="1"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(y+fontSize/2-1)+'" font-size="'+fontSize+'" fill="#5a6a7a" text-anchor="end">'+fmt(yTicks[j])+'</text>';
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="#f4f6f8" stroke-width="1"/>';
+  }
+
+  /* labels */
+  if(opts.xLabel) s+='<text x="'+(padL+plotW/2)+'" y="'+(H-4)+'" font-size="'+(fontSize+1)+'" fill="#5a6a7a" text-anchor="middle">'+opts.xLabel+'</text>';
+  if(opts.yLabel) s+='<text x="'+(mini?8:12)+'" y="'+(padT+plotH/2)+'" font-size="'+(fontSize+1)+'" fill="#5a6a7a" text-anchor="middle" transform="rotate(-90 '+(mini?8:12)+' '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
+
+  /* points */
+  var r=mini?2.5:3.5;
+  for(var k=0;k<pts.length;k++){
+    s+='<circle cx="'+sx(pts[k].x).toFixed(1)+'" cy="'+sy(pts[k].y).toFixed(1)+'" r="'+r+'" fill="'+pts[k].color+'" fill-opacity="0.7" stroke="white" stroke-width="0.5"/>';
+  }
+
+  svg.innerHTML=s;
+}
+
+function drawBars(svg, W, H, bars, opts){
+  opts=opts||{};
+  var padL=42, padR=14, padT=12, padB=46;
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  var max=0; for(var i=0;i<bars.length;i++){ if(bars[i].value>max) max=bars[i].value; }
+  if(max===0) max=1;
+  max*=1.1;
+  var barW=plotW/bars.length*0.8;
+  var gap=plotW/bars.length*0.2;
+  var s='';
+  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="#dde2e8"/>';
+  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="#dde2e8"/>';
+  var yTicks=ticks(0,max,5);
+  for(var t=0;t<yTicks.length;t++){
+    var y=padT+plotH-(yTicks[t]/max)*plotH;
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="#f4f6f8"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(y+4)+'" font-size="11" fill="#5a6a7a" text-anchor="end">'+fmt(yTicks[t])+'</text>';
+  }
+  var labelEvery=Math.max(1,Math.ceil(bars.length/10));
+  for(var b=0;b<bars.length;b++){
+    var x=padL+gap/2+b*(barW+gap);
+    var h=(bars[b].value/max)*plotH;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(padT+plotH-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#0d7377" rx="2"/>';
+    if(b%labelEvery===0){
+      s+='<text x="'+(x+barW/2).toFixed(1)+'" y="'+(padT+plotH+14)+'" font-size="10" fill="#5a6a7a" text-anchor="middle" transform="rotate(-45 '+(x+barW/2).toFixed(1)+' '+(padT+plotH+14)+')">'+bars[b].label+'</text>';
+    }
+  }
+  if(opts.yLabel) s+='<text x="12" y="'+(padT+plotH/2)+'" font-size="12" fill="#5a6a7a" text-anchor="middle" transform="rotate(-90 12 '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
+  svg.innerHTML=s;
+}
+
+function ticks(min,max,n){
+  var range=max-min;
+  var step=Math.pow(10,Math.floor(Math.log10(range/n)));
+  var err=n*step/range;
+  if(err<=0.15) step*=10;
+  else if(err<=0.35) step*=5;
+  else if(err<=0.75) step*=2;
+  var t=[];
+  var start=Math.ceil(min/step)*step;
+  for(var v=start;v<=max+1e-9;v+=step) t.push(Math.round(v*1000)/1000);
+  return t;
+}
+
+function fmt(v){
+  if(Math.abs(v)>=1000) return (v/1000).toFixed(1)+'k';
+  if(Math.abs(v)>=10) return Math.round(v).toString();
+  if(Math.abs(v)>=1) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+function emptyMsg(W,H,msg){
+  return '<text x="'+(W/2)+'" y="'+(H/2)+'" font-size="13" fill="#5a6a7a" text-anchor="middle">'+msg+'</text>';
+}
+</script>
+</body>
+</html>

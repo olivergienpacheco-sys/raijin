@@ -1,0 +1,13 @@
+# Apps Script source — contains Drive folder ID and shared secret. Keep local only.
+AppsScript_DriveWebhook.gs
+
+# Unrelated boat documents
+*.pdf
+*.docx
+*.xlsx
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp
+*.bak
