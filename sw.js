@@ -2,7 +2,7 @@
    Caches the shell so the app loads offline.
    Bump CACHE_VERSION when shipping a release to force clients to fetch the new HTML. */
 
-const CACHE_VERSION = 'raijin-v2';
+const CACHE_VERSION = 'raijin-v3';
 const SHELL = [
   './',
   './index.html',
