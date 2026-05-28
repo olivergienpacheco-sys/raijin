@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>雷神 — Raijin Fuel Station</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d1b2a">
+<meta name="theme-color" content="#060d18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Raijin Fuel">
@@ -14,18 +14,24 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --navy: #0d1b2a;
-    --navy2: #1a2e4a;
-    --teal: #0d7377;
-    --mid: #dde2e8;
-    --light: #f4f6f8;
-    --text: #1a2e4a;
-    --muted: #5a6a7a;
-    --success: #276749;
-    --danger: #9b2335;
-    --info-bg: #e6f1fb;
-    --info-text: #0c447c;
-    --white: #ffffff;
+    color-scheme: dark;
+    --navy: #060d18;
+    --navy2: #14233a;
+    --teal: #1aa3a8;
+    --mid: #2a3f5f;
+    --light: #0e1a2b;
+    --text: #e8eef5;
+    --muted: #8a9aae;
+    --success: #4ade80;
+    --danger: #f87171;
+    --info-bg: #1e3a5f;
+    --info-text: #93c5fd;
+    --white: #14233a;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.55;
   }
 
   body {
@@ -40,19 +46,14 @@
   header {
     background: var(--navy);
     color: white;
-    padding: 16px 20px 12px;
+    padding: 18px 20px;
+    text-align: center;
   }
 
   header h1 {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 600;
-    letter-spacing: -0.3px;
-  }
-
-  header p {
-    font-size: 12px;
-    opacity: 0.65;
-    margin-top: 2px;
+    letter-spacing: 0.3px;
   }
 
   .content {
@@ -97,13 +98,13 @@
   select {
     width: 100%;
     padding: 10px 12px;
-    border: 0.5px solid var(--mid);
+    border: 1px solid var(--mid);
     border-radius: 8px;
     font-size: 15px;
     color: var(--text);
-    background: var(--white);
-    appearance: auto;
-    -webkit-appearance: auto;
+    background: var(--navy);
+    appearance: none;
+    -webkit-appearance: none;
   }
 
   input[type="range"] {
@@ -406,7 +407,6 @@
 
 <header>
   <h1>雷神 | Raijin Fuel Station</h1>
-  <p>128-002 &nbsp;|&nbsp; Cummins B4.5 CM2350 &nbsp;|&nbsp; Fischer Panda 45i PMS</p>
 </header>
 
 <div class="content">
@@ -525,11 +525,7 @@
       </div>
     </div>
     <hr class="divider">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-      <div>
-        <label>Gen 1 RPM</label>
-        <input type="number" id="gen1_rpm" value="" min="0" max="3000" step="10" placeholder="1800">
-      </div>
+    <div class="grid2">
       <div>
         <label>Gen 1 load (%)</label>
         <input type="number" id="gen1_load" value="" min="0" max="100" step="1">
@@ -539,20 +535,12 @@
         <input type="number" id="gen1_kw" value="" min="0" max="200" step="1" placeholder="max 124">
       </div>
       <div>
-        <label>Gen 2 RPM</label>
-        <input type="number" id="gen2_rpm" value="" min="0" max="3000" step="10" placeholder="1800">
-      </div>
-      <div>
         <label>Gen 2 load (%)</label>
         <input type="number" id="gen2_load" value="" min="0" max="100" step="1">
       </div>
       <div>
         <label>Gen 2 power (kW)</label>
         <input type="number" id="gen2_kw" value="" min="0" max="200" step="1" placeholder="max 124">
-      </div>
-      <div>
-        <label>Gen 3 RPM</label>
-        <input type="number" id="gen3_rpm" value="" min="0" max="3000" step="10">
       </div>
       <div>
         <label>Gen 3 load (%)</label>
@@ -595,7 +583,7 @@
         <p class="hint" style="margin-top:4px">Uploads after each snapshot (10 s delay) and when reopening the app. Needs internet — fails silently if offline.</p>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn" style="background:var(--navy);color:white;border-color:var(--navy)" onclick="saveDriveSettings()">Save</button>
+        <button class="btn" style="background:var(--teal);color:white;border-color:var(--teal)" onclick="saveDriveSettings()">Save</button>
         <button class="btn" onclick="testDriveSettings()">Test connection</button>
         <button class="btn" onclick="toggleDriveSettings()">Close</button>
       </div>
@@ -924,13 +912,10 @@ function logSnapshot(){
     wind_angle_deg:num('wind_angle'),
     sea_state:num('sea_state'),
     sails:val('sails'),
-    gen1_rpm:num('gen1_rpm'),
     gen1_load_pct:num('gen1_load'),
     gen1_kw:num('gen1_kw'),
-    gen2_rpm:num('gen2_rpm'),
     gen2_load_pct:num('gen2_load'),
     gen2_kw:num('gen2_kw'),
-    gen3_rpm:num('gen3_rpm'),
     gen3_load_pct:num('gen3_load'),
     gen3_kw:num('gen3_kw'),
     notes:val('notes')
@@ -992,7 +977,7 @@ function buildCSV(){
   var cols=['timestamp','mode','sog_kn','tank1_l','tank2_l','total_fuel_l','unusable_pct','usable_fuel_l',
     'gen1_lhr','gen2_lhr','gen3_lhr','total_lhr','l_per_nm','endurance_hrs','range_nm',
     'wind_speed_kn','wind_angle_deg','sea_state','sails',
-    'gen1_rpm','gen1_load_pct','gen1_kw','gen2_rpm','gen2_load_pct','gen2_kw','gen3_rpm','gen3_load_pct','gen3_kw','notes'];
+    'gen1_load_pct','gen1_kw','gen2_load_pct','gen2_kw','gen3_load_pct','gen3_kw','notes'];
   var lines=[cols.join(',')];
   for(var i=0;i<log.length;i++){
     var row=[];
@@ -1098,11 +1083,11 @@ function switchTab(name){
 /* ---------- Trends ---------- */
 var rangeDays=30;
 var MODE_COLORS={
-  electric:'#0d7377',
-  hybrid:'#1a2e4a',
-  diesel:'#9b2335',
-  range:'#b8860b',
-  custom:'#5a6a7a'
+  electric:'#1aa3a8',
+  hybrid:'#93c5fd',
+  diesel:'#f87171',
+  range:'#fbbf24',
+  custom:'#8a9aae'
 };
 var MODE_LABELS={
   electric:'Electric',
@@ -1248,34 +1233,34 @@ function drawScatter(svg, W, H, pts, opts){
 
   var s='';
   /* axes */
-  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="#dde2e8" stroke-width="1"/>';
-  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="#dde2e8" stroke-width="1"/>';
+  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="var(--mid)" stroke-width="1"/>';
+  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="var(--mid)" stroke-width="1"/>';
 
   /* ticks */
   var fontSize=mini?9:11;
   var xTicks=ticks(xMin,xMax,mini?3:5);
   for(var i=0;i<xTicks.length;i++){
     var x=sx(xTicks[i]);
-    s+='<line x1="'+x+'" y1="'+(padT+plotH)+'" x2="'+x+'" y2="'+(padT+plotH+4)+'" stroke="#5a6a7a" stroke-width="1"/>';
-    s+='<text x="'+x+'" y="'+(padT+plotH+fontSize+6)+'" font-size="'+fontSize+'" fill="#5a6a7a" text-anchor="middle">'+fmt(xTicks[i])+'</text>';
-    s+='<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(padT+plotH)+'" stroke="#f4f6f8" stroke-width="1"/>';
+    s+='<line x1="'+x+'" y1="'+(padT+plotH)+'" x2="'+x+'" y2="'+(padT+plotH+4)+'" stroke="var(--muted)" stroke-width="1"/>';
+    s+='<text x="'+x+'" y="'+(padT+plotH+fontSize+6)+'" font-size="'+fontSize+'" fill="var(--muted)" text-anchor="middle">'+fmt(xTicks[i])+'</text>';
+    s+='<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(padT+plotH)+'" stroke="var(--light)" stroke-width="1"/>';
   }
   var yTicks=ticks(yMin,yMax,mini?3:5);
   for(var j=0;j<yTicks.length;j++){
     var y=sy(yTicks[j]);
-    s+='<line x1="'+(padL-4)+'" y1="'+y+'" x2="'+padL+'" y2="'+y+'" stroke="#5a6a7a" stroke-width="1"/>';
-    s+='<text x="'+(padL-6)+'" y="'+(y+fontSize/2-1)+'" font-size="'+fontSize+'" fill="#5a6a7a" text-anchor="end">'+fmt(yTicks[j])+'</text>';
-    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="#f4f6f8" stroke-width="1"/>';
+    s+='<line x1="'+(padL-4)+'" y1="'+y+'" x2="'+padL+'" y2="'+y+'" stroke="var(--muted)" stroke-width="1"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(y+fontSize/2-1)+'" font-size="'+fontSize+'" fill="var(--muted)" text-anchor="end">'+fmt(yTicks[j])+'</text>';
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="var(--light)" stroke-width="1"/>';
   }
 
   /* labels */
-  if(opts.xLabel) s+='<text x="'+(padL+plotW/2)+'" y="'+(H-4)+'" font-size="'+(fontSize+1)+'" fill="#5a6a7a" text-anchor="middle">'+opts.xLabel+'</text>';
-  if(opts.yLabel) s+='<text x="'+(mini?8:12)+'" y="'+(padT+plotH/2)+'" font-size="'+(fontSize+1)+'" fill="#5a6a7a" text-anchor="middle" transform="rotate(-90 '+(mini?8:12)+' '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
+  if(opts.xLabel) s+='<text x="'+(padL+plotW/2)+'" y="'+(H-4)+'" font-size="'+(fontSize+1)+'" fill="var(--muted)" text-anchor="middle">'+opts.xLabel+'</text>';
+  if(opts.yLabel) s+='<text x="'+(mini?8:12)+'" y="'+(padT+plotH/2)+'" font-size="'+(fontSize+1)+'" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 '+(mini?8:12)+' '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
 
   /* points */
   var r=mini?2.5:3.5;
   for(var k=0;k<pts.length;k++){
-    s+='<circle cx="'+sx(pts[k].x).toFixed(1)+'" cy="'+sy(pts[k].y).toFixed(1)+'" r="'+r+'" fill="'+pts[k].color+'" fill-opacity="0.7" stroke="white" stroke-width="0.5"/>';
+    s+='<circle cx="'+sx(pts[k].x).toFixed(1)+'" cy="'+sy(pts[k].y).toFixed(1)+'" r="'+r+'" fill="'+pts[k].color+'" fill-opacity="0.7" stroke="var(--white)" stroke-width="0.5"/>';
   }
 
   svg.innerHTML=s;
@@ -1291,24 +1276,24 @@ function drawBars(svg, W, H, bars, opts){
   var barW=plotW/bars.length*0.8;
   var gap=plotW/bars.length*0.2;
   var s='';
-  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="#dde2e8"/>';
-  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="#dde2e8"/>';
+  s+='<line x1="'+padL+'" y1="'+(padT+plotH)+'" x2="'+(padL+plotW)+'" y2="'+(padT+plotH)+'" stroke="var(--mid)"/>';
+  s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(padT+plotH)+'" stroke="var(--mid)"/>';
   var yTicks=ticks(0,max,5);
   for(var t=0;t<yTicks.length;t++){
     var y=padT+plotH-(yTicks[t]/max)*plotH;
-    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="#f4f6f8"/>';
-    s+='<text x="'+(padL-6)+'" y="'+(y+4)+'" font-size="11" fill="#5a6a7a" text-anchor="end">'+fmt(yTicks[t])+'</text>';
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" stroke="var(--light)"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(y+4)+'" font-size="11" fill="var(--muted)" text-anchor="end">'+fmt(yTicks[t])+'</text>';
   }
   var labelEvery=Math.max(1,Math.ceil(bars.length/10));
   for(var b=0;b<bars.length;b++){
     var x=padL+gap/2+b*(barW+gap);
     var h=(bars[b].value/max)*plotH;
-    s+='<rect x="'+x.toFixed(1)+'" y="'+(padT+plotH-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#0d7377" rx="2"/>';
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(padT+plotH-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="var(--teal)" rx="2"/>';
     if(b%labelEvery===0){
-      s+='<text x="'+(x+barW/2).toFixed(1)+'" y="'+(padT+plotH+14)+'" font-size="10" fill="#5a6a7a" text-anchor="middle" transform="rotate(-45 '+(x+barW/2).toFixed(1)+' '+(padT+plotH+14)+')">'+bars[b].label+'</text>';
+      s+='<text x="'+(x+barW/2).toFixed(1)+'" y="'+(padT+plotH+14)+'" font-size="10" fill="var(--muted)" text-anchor="middle" transform="rotate(-45 '+(x+barW/2).toFixed(1)+' '+(padT+plotH+14)+')">'+bars[b].label+'</text>';
     }
   }
-  if(opts.yLabel) s+='<text x="12" y="'+(padT+plotH/2)+'" font-size="12" fill="#5a6a7a" text-anchor="middle" transform="rotate(-90 12 '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
+  if(opts.yLabel) s+='<text x="12" y="'+(padT+plotH/2)+'" font-size="12" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 12 '+(padT+plotH/2)+')">'+opts.yLabel+'</text>';
   svg.innerHTML=s;
 }
 
@@ -1333,7 +1318,7 @@ function fmt(v){
 }
 
 function emptyMsg(W,H,msg){
-  return '<text x="'+(W/2)+'" y="'+(H/2)+'" font-size="13" fill="#5a6a7a" text-anchor="middle">'+msg+'</text>';
+  return '<text x="'+(W/2)+'" y="'+(H/2)+'" font-size="13" fill="var(--muted)" text-anchor="middle">'+msg+'</text>';
 }
 </script>
 </body>
