@@ -587,6 +587,13 @@
         <input type="text" id="cfg-secret" placeholder="must match SHARED_SECRET in Apps Script" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       </div>
       <p class="hint" style="margin-top:6px">Stored only on this device (localStorage). Not pushed to GitHub.</p>
+      <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--mid)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="cfg-autoupload" style="width:18px;height:18px;margin:0">
+          <span style="font-size:13px;color:var(--text)">Auto-upload to Drive</span>
+        </label>
+        <p class="hint" style="margin-top:4px">Uploads after each snapshot (10 s delay) and when reopening the app. Needs internet — fails silently if offline.</p>
+      </div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="btn" style="background:var(--navy);color:white;border-color:var(--navy)" onclick="saveDriveSettings()">Save</button>
         <button class="btn" onclick="testDriveSettings()">Test connection</button>
@@ -822,9 +829,12 @@ var LOG_KEY='raijin_fuel_log_v1';
    Open the ⚙ Settings on the Snapshot log card to set them. */
 var DRIVE_URL_KEY='raijin_drive_url';
 var DRIVE_SECRET_KEY='raijin_drive_secret';
+var DRIVE_AUTO_KEY='raijin_drive_auto';
+var DRIVE_LAST_UPLOAD_KEY='raijin_drive_last_ts';
 
 function getDriveURL(){ return localStorage.getItem(DRIVE_URL_KEY)||''; }
 function getDriveSecret(){ return localStorage.getItem(DRIVE_SECRET_KEY)||''; }
+function getAutoUpload(){ return localStorage.getItem(DRIVE_AUTO_KEY)==='1'; }
 
 function toggleDriveSettings(){
   var p=document.getElementById('drive-settings');
@@ -833,6 +843,7 @@ function toggleDriveSettings(){
   if(open){
     document.getElementById('cfg-url').value=getDriveURL();
     document.getElementById('cfg-secret').value=getDriveSecret();
+    document.getElementById('cfg-autoupload').checked=getAutoUpload();
     document.getElementById('cfg-status').textContent='';
   }
 }
@@ -840,10 +851,12 @@ function toggleDriveSettings(){
 function saveDriveSettings(){
   var url=document.getElementById('cfg-url').value.trim();
   var secret=document.getElementById('cfg-secret').value.trim();
+  var auto=document.getElementById('cfg-autoupload').checked;
   localStorage.setItem(DRIVE_URL_KEY,url);
   localStorage.setItem(DRIVE_SECRET_KEY,secret);
+  localStorage.setItem(DRIVE_AUTO_KEY,auto?'1':'0');
   var s=document.getElementById('cfg-status');
-  s.textContent='Saved on this device.';
+  s.textContent='Saved on this device.'+(auto?' Auto-upload is ON.':'');
   s.style.color='var(--success)';
 }
 
@@ -927,7 +940,38 @@ function logSnapshot(){
   log.push(entry);
   setLog(log);
   updateLogStatus();
+  if(getAutoUpload()) scheduleAutoUpload();
 }
+
+/* ---------- Auto-upload ---------- */
+var autoUploadTimer=null;
+
+function scheduleAutoUpload(){
+  if(autoUploadTimer) clearTimeout(autoUploadTimer);
+  var s=document.getElementById('upload-status');
+  if(s){ s.textContent='Auto-upload queued in 10s…'; s.style.color='var(--muted)'; }
+  autoUploadTimer=setTimeout(function(){
+    autoUploadTimer=null;
+    autoUploadIfNew();
+  },10000);
+}
+
+function autoUploadIfNew(){
+  var log=getLog();
+  if(log.length===0) return;
+  var lastTs=localStorage.getItem(DRIVE_LAST_UPLOAD_KEY)||'';
+  var newest=log[log.length-1].timestamp;
+  if(lastTs===newest) return; /* nothing new since last successful upload */
+  if(!getDriveURL()) return;  /* not configured — skip silently */
+  uploadToDrive(true);        /* silent mode = no popups */
+}
+
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible' && getAutoUpload()){
+    /* small delay to let network reattach */
+    setTimeout(autoUploadIfNew,3000);
+  }
+});
 
 function updateLogStatus(){
   var log=getLog();
@@ -985,17 +1029,17 @@ function exportCSV(){
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
 }
 
-function uploadToDrive(){
+function uploadToDrive(silent){
   var log=getLog();
   var status=document.getElementById('upload-status');
-  if(log.length===0){ alert('Log is empty.'); return; }
+  if(log.length===0){ if(!silent) alert('Log is empty.'); return; }
   var url=getDriveURL();
   var secret=getDriveSecret();
   if(!url){
-    alert('Drive webhook URL not set. Tap the ⚙ button to add it.');
+    if(!silent) alert('Drive webhook URL not set. Tap the ⚙ button to add it.');
     return;
   }
-  status.textContent='Uploading…';
+  status.textContent=silent?'Auto-uploading…':'Uploading…';
   status.style.color='';
   var payload=JSON.stringify({
     secret:secret,
@@ -1014,15 +1058,18 @@ function uploadToDrive(){
     var ok=false, name='';
     try { var j=JSON.parse(t); ok=j.ok; name=j.name||''; } catch(e){}
     if(ok){
-      status.textContent='Uploaded to Drive: '+name;
+      var prefix=silent?'Auto-uploaded: ':'Uploaded to Drive: ';
+      status.textContent=prefix+name;
       status.style.color='var(--success)';
+      var log=getLog();
+      if(log.length>0) localStorage.setItem(DRIVE_LAST_UPLOAD_KEY,log[log.length-1].timestamp);
     } else {
-      status.textContent='Upload failed: '+t.slice(0,200);
+      status.textContent=(silent?'Auto-upload failed: ':'Upload failed: ')+t.slice(0,200);
       status.style.color='var(--danger)';
     }
   })
   .catch(function(err){
-    status.textContent='Upload error: '+err.message+' (check WiFi)';
+    status.textContent=(silent?'Auto-upload error: ':'Upload error: ')+err.message+' (check WiFi)';
     status.style.color='var(--danger)';
   });
 }
