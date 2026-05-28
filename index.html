@@ -598,6 +598,34 @@
   </div>
 
   <div class="card">
+    <div class="card-title">Daily fuel tracker</div>
+    <div class="grid2">
+      <div>
+        <label>Date</label>
+        <input type="date" id="daily-date">
+      </div>
+      <div>
+        <label>Litres used today</label>
+        <input type="number" id="daily-litres" min="0" step="0.1" placeholder="e.g. 45">
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <button class="btn" style="background:var(--teal);color:white;border-color:var(--teal);font-weight:600" onclick="saveDailyFuel()">Save day</button>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="metric-card">
+        <div class="metric-label">This week (7 d)</div>
+        <div class="metric-value" id="daily-week-total">0 L</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">This month (30 d)</div>
+        <div class="metric-value" id="daily-month-total">0 L</div>
+      </div>
+    </div>
+    <div id="daily-list" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
     <div class="card-title">Destination checker</div>
     <div style="overflow-x:auto">
       <table>
@@ -617,20 +645,19 @@
   </div>
 
   <div class="card">
-    <div class="card-title">Quick reference — consumption by mode</div>
+    <div class="card-title">Consumption by mode <span style="font-weight:400;text-transform:none;color:var(--muted)">— actuals from log</span></div>
     <table>
       <thead>
-        <tr><th>Mode</th><th style="text-align:right">Approx L/hr</th><th style="text-align:right">Note</th></tr>
+        <tr>
+          <th>Mode</th>
+          <th style="text-align:right">L/hr</th>
+          <th style="text-align:right">L/nm</th>
+          <th style="text-align:right">L/kWh</th>
+        </tr>
       </thead>
-      <tbody>
-        <tr><td>Full electric</td><td style="text-align:right">0</td><td style="text-align:right; color:var(--muted)">Battery only</td></tr>
-        <tr><td>Hybrid — Gen 1 at 50%</td><td style="text-align:right">9</td><td style="text-align:right; color:var(--muted)">~62 kW load</td></tr>
-        <tr><td>Hybrid — Gen 1 at 75%</td><td style="text-align:right">15</td><td style="text-align:right; color:var(--muted)">~93 kW load</td></tr>
-        <tr><td>Diesel-electric Gen 1+2 at 50%</td><td style="text-align:right">18</td><td style="text-align:right; color:var(--muted)">Both gens running</td></tr>
-        <tr><td>Panda only (range extender)</td><td style="text-align:right">4</td><td style="text-align:right; color:var(--muted)">Light load</td></tr>
-        <tr><td>Gen 1 at 100% load</td><td style="text-align:right">21</td><td style="text-align:right; color:var(--muted)">124 kW full load</td></tr>
-      </tbody>
+      <tbody id="ref-table"></tbody>
     </table>
+    <p class="hint" style="margin-top:8px">Averages from your snapshot log. Number in brackets is the sample count. Dash means no data yet for that mode.</p>
   </div>
 
   </div> <!-- end tab-calc -->
@@ -925,6 +952,7 @@ function logSnapshot(){
   log.push(entry);
   setLog(log);
   updateLogStatus();
+  renderReferenceTable();
   if(getAutoUpload()) scheduleAutoUpload();
 }
 
@@ -1068,6 +1096,128 @@ function clearLog(){
 }
 
 updateLogStatus();
+
+/* ---------- Daily fuel tracker ---------- */
+var DAILY_KEY='raijin_daily_fuel';
+
+function getDailyLog(){
+  try { return JSON.parse(localStorage.getItem(DAILY_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function setDailyLog(obj){
+  try { localStorage.setItem(DAILY_KEY,JSON.stringify(obj)); }
+  catch(e){ alert('Could not save daily log: '+e.message); }
+}
+
+function todayISO(){
+  var d=new Date();
+  var mo=String(d.getMonth()+1).padStart(2,'0');
+  var dd=String(d.getDate()).padStart(2,'0');
+  return d.getFullYear()+'-'+mo+'-'+dd;
+}
+
+function saveDailyFuel(){
+  var date=document.getElementById('daily-date').value;
+  var litres=parseFloat(document.getElementById('daily-litres').value);
+  if(!date||isNaN(litres)){ alert('Enter a date and a litres value.'); return; }
+  var log=getDailyLog();
+  log[date]=litres;
+  setDailyLog(log);
+  document.getElementById('daily-litres').value='';
+  renderDailyFuel();
+}
+
+function deleteDailyFuel(date){
+  if(!confirm('Delete '+date+'?')) return;
+  var log=getDailyLog();
+  delete log[date];
+  setDailyLog(log);
+  renderDailyFuel();
+}
+
+function renderDailyFuel(){
+  var log=getDailyLog();
+  var dates=Object.keys(log).sort().reverse();
+  var now=Date.now();
+  var weekCutoff=now-7*86400000;
+  var monthCutoff=now-30*86400000;
+  var weekTotal=0, monthTotal=0;
+  for(var i=0;i<dates.length;i++){
+    var t=new Date(dates[i]+'T00:00:00').getTime();
+    if(t>=weekCutoff) weekTotal+=log[dates[i]];
+    if(t>=monthCutoff) monthTotal+=log[dates[i]];
+  }
+  document.getElementById('daily-week-total').textContent=weekTotal.toFixed(1)+' L';
+  document.getElementById('daily-month-total').textContent=monthTotal.toFixed(1)+' L';
+  var html='';
+  var show=dates.slice(0,14);
+  for(var j=0;j<show.length;j++){
+    var d=show[j];
+    var v=log[d];
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--mid)">';
+    html+='<span style="font-size:13px">'+formatDayLabel(d)+'</span>';
+    html+='<span style="display:flex;align-items:center;gap:10px"><span style="font-weight:600">'+v.toFixed(1)+' L</span>';
+    html+='<button class="btn-remove" onclick="deleteDailyFuel(\''+d+'\')">remove</button></span>';
+    html+='</div>';
+  }
+  if(show.length===0) html='<p class="hint">No daily entries yet.</p>';
+  document.getElementById('daily-list').innerHTML=html;
+}
+
+function formatDayLabel(yyyymmdd){
+  var d=new Date(yyyymmdd+'T00:00:00');
+  var today=todayISO();
+  var yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(yyyymmdd===today) return 'Today · '+yyyymmdd;
+  if(yyyymmdd===yesterday) return 'Yesterday · '+yyyymmdd;
+  return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+}
+
+document.getElementById('daily-date').value=todayISO();
+renderDailyFuel();
+
+/* ---------- Consumption-by-mode reference table ---------- */
+var REF_MODES=['electric','hybrid','diesel','range','custom'];
+var REF_LABELS={
+  electric:'Full electric',
+  hybrid:'Hybrid',
+  diesel:'Diesel-electric',
+  range:'Range extender',
+  custom:'Custom'
+};
+
+function renderReferenceTable(){
+  var log=getLog();
+  var html='';
+  for(var m=0;m<REF_MODES.length;m++){
+    var mode=REF_MODES[m];
+    var entries=log.filter(function(e){ return e.mode===mode; });
+    var sumLhr=0,nLhr=0,sumLpnm=0,nLpnm=0,sumLpkwh=0,nLpkwh=0;
+    for(var i=0;i<entries.length;i++){
+      var e=entries[i];
+      var lhr=parseFloat(e.total_lhr);
+      var sog=parseFloat(e.sog_kn);
+      var kw=(parseFloat(e.gen1_kw)||0)+(parseFloat(e.gen2_kw)||0)+(parseFloat(e.gen3_kw)||0);
+      if(!isNaN(lhr)){ sumLhr+=lhr; nLhr++; }
+      if(!isNaN(lhr)&&sog>0){ sumLpnm+=lhr/sog; nLpnm++; }
+      if(!isNaN(lhr)&&kw>0){ sumLpkwh+=lhr/kw; nLpkwh++; }
+    }
+    var dash='<span style="color:var(--muted)">—</span>';
+    var lhrCell=nLhr?(sumLhr/nLhr).toFixed(1):dash;
+    var lpnmCell=nLpnm?(sumLpnm/nLpnm).toFixed(2):dash;
+    var lpkwhCell=nLpkwh?(sumLpkwh/nLpkwh).toFixed(3):dash;
+    var count=entries.length?' <span style="color:var(--muted);font-size:11px">('+entries.length+')</span>':'';
+    html+='<tr>';
+    html+='<td>'+REF_LABELS[mode]+count+'</td>';
+    html+='<td style="text-align:right">'+lhrCell+'</td>';
+    html+='<td style="text-align:right">'+lpnmCell+'</td>';
+    html+='<td style="text-align:right">'+lpkwhCell+'</td>';
+    html+='</tr>';
+  }
+  document.getElementById('ref-table').innerHTML=html;
+}
+
+renderReferenceTable();
 
 /* ---------- Tabs ---------- */
 function switchTab(name){
