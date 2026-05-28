@@ -1,6 +1,9 @@
 # Apps Script source — contains Drive folder ID and shared secret. Keep local only.
 AppsScript_DriveWebhook.gs
 
+# Icon generation script — not needed at runtime, output PNGs are committed
+make_icons.py
+
 # Unrelated boat documents
 *.pdf
 *.docx

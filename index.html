@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Raijin Fuel Calculator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Raijin Fuel">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -707,6 +713,15 @@
 <p class="footer-note">Swan 128-002 &nbsp;·&nbsp; Consumption figures are estimates — adjust based on actual Danfoss HMI readings during sea trials &nbsp;·&nbsp; Always maintain a minimum 15% safety reserve</p>
 
 <script>
+/* Register the service worker for offline support */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(err){
+      console.warn('SW registration failed', err);
+    });
+  });
+}
+
 var waypoints=[
   {name:"Helsinki → Tallinn",nm:47},
   {name:"Helsinki → Stockholm",nm:250},
