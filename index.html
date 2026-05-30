@@ -879,16 +879,47 @@ function testDriveSettings(){
   var url=document.getElementById('cfg-url').value.trim();
   var s=document.getElementById('cfg-status');
   if(!url){ s.textContent='Enter a URL first.'; s.style.color='var(--danger)'; return; }
-  s.textContent='Testing…'; s.style.color='';
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url)){
+    s.textContent='URL looks wrong. Should start "https://script.google.com/macros/s/.../exec"';
+    s.style.color='var(--danger)'; return;
+  }
+  s.textContent='Testing GET…'; s.style.color='';
+  var status=0;
   fetch(url,{method:'GET',redirect:'follow'})
-    .then(function(r){ return r.text(); })
+    .then(function(r){ status=r.status; return r.text(); })
     .then(function(t){
-      var ok=false;
-      try{ var j=JSON.parse(t); ok=j.ok; }catch(e){}
-      if(ok){ s.textContent='Connection OK. Webhook is alive.'; s.style.color='var(--success)'; }
-      else{ s.textContent='Unexpected response: '+t.slice(0,200); s.style.color='var(--danger)'; }
+      var snippet=t.slice(0,300).replace(/</g,'&lt;');
+      var ok=false, parsed=null;
+      try{ parsed=JSON.parse(t); ok=parsed && parsed.ok; }catch(e){}
+      if(ok){
+        s.innerHTML='✅ GET works. Webhook says: <em>'+(parsed.msg||'ok')+'</em><br>Now testing POST…';
+        s.style.color='var(--success)';
+        var secret=document.getElementById('cfg-secret').value.trim();
+        return fetch(url,{
+          method:'POST',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({secret:secret,filename:'raijin_connection_test.csv',csv:'timestamp,test\n'+new Date().toISOString()+',connection_test\n'}),
+          redirect:'follow'
+        }).then(function(r){ return r.text(); }).then(function(pt){
+          var pok=false, pj=null;
+          try{ pj=JSON.parse(pt); pok=pj && pj.ok; }catch(e){}
+          if(pok){
+            s.innerHTML='✅ POST works too. A file named "raijin_connection_test.csv" was written to your Drive folder. You can delete it.<br>Tap Save to store these settings.';
+            s.style.color='var(--success)';
+          } else {
+            s.innerHTML='⚠ GET worked, but POST failed. Response: <code style="display:block;padding:6px;background:var(--navy);margin-top:4px;font-size:11px;overflow:auto">'+pt.slice(0,400).replace(/</g,'&lt;')+'</code>Likely: secret mismatch, FOLDER_ID wrong, or folder not accessible by your Google account.';
+            s.style.color='var(--danger)';
+          }
+        });
+      } else {
+        s.innerHTML='⚠ HTTP '+status+'. Response was not the expected JSON.<br><code style="display:block;padding:6px;background:var(--navy);margin-top:4px;font-size:11px;overflow:auto">'+snippet+'</code>Likely: deployment access is not "Anyone", or URL is wrong (use the URL ending in /exec from Manage deployments).';
+        s.style.color='var(--danger)';
+      }
     })
-    .catch(function(err){ s.textContent='Cannot reach webhook: '+err.message; s.style.color='var(--danger)'; });
+    .catch(function(err){
+      s.innerHTML='❌ Network error: '+err.message+'<br>Likely: no internet, or wrong URL.';
+      s.style.color='var(--danger)';
+    });
 }
 
 function getLog(){
